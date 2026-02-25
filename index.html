@@ -1,0 +1,233 @@
+import React, { useState, useMemo } from 'react';
+import { ChevronLeft, ChevronRight, RotateCcw, BookOpen, CheckCircle2, List } from 'lucide-react';
+
+const FLASHCARDS = [
+  {
+    id: 1,
+    category: "Course Eligibility & Limits",
+    question: "Can an employee enroll in more than one course per calendar year?",
+    answer: "Yes, as long as the courses meet program guidelines, stay within the approved budget, and receive approval from both the functional head and HR."
+  },
+  {
+    id: 2,
+    category: "Course Eligibility & Limits",
+    question: "How is the recovery clause calculated if multiple courses are taken in a year?",
+    answer: "It is calculated based on the cumulative cost of all courses taken within that calendar year. (Example: Two $300 courses result in a $600 recovery basis)."
+  },
+  {
+    id: 3,
+    category: "Course Eligibility & Limits",
+    question: "Are Master’s degrees or MBAs typically covered under this policy?",
+    answer: "Typically no. The policy focuses on specific upskilling rather than broad-based education. Full-time degrees requiring on-campus attendance are not applicable."
+  },
+  {
+    id: 4,
+    category: "Recovery Periods",
+    question: "When does the recovery period officially begin for a single course?",
+    answer: "It starts immediately upon the successful completion of the course or when the certification is obtained."
+  },
+  {
+    id: 5,
+    category: "Recovery Periods",
+    question: "How is the start date for recovery determined if an employee finishes multiple courses in one year?",
+    answer: "The recovery period for all courses begins on the completion date of the last course finished within that calendar year."
+  },
+  {
+    id: 6,
+    category: "Advance Payments & Reimbursements",
+    question: "What is the financial threshold for an employee to claim immediate reimbursement after paying?",
+    answer: "The approved reimbursement amount must exceed 50% of the employee's monthly salary."
+  },
+  {
+    id: 7,
+    category: "Advance Payments & Reimbursements",
+    question: "What happens if an employee receives an advance but fails to complete the course?",
+    answer: "The amount will be recovered from the employee's salary over the next 3 months or from their full and final settlement (whichever comes first)."
+  },
+  {
+    id: 8,
+    category: "Advance Payments & Reimbursements",
+    question: "What are the deadlines for proof of enrollment after receiving an advance?",
+    answer: "Proof must be provided within 5 business days. If not provided, the advance must be returned within 24 hours."
+  },
+  {
+    id: 9,
+    category: "Advance Payments & Reimbursements",
+    question: "Does Finance pay the course provider directly for an advance request?",
+    answer: "No. Finance processes the advance payment directly to the employee. The employee is responsible for their own enrollment."
+  },
+  {
+    id: 10,
+    category: "Eligibility & Administration",
+    question: "If Wego Leadership directs an employee to take a course, does the policy apply?",
+    answer: "Yes. Even if directed by leadership, the employee falls under the umbrella and benefits (and clauses) of this policy."
+  },
+  {
+    id: 11,
+    category: "Eligibility & Administration",
+    question: "What are the two main eligibility criteria for utilizing the learning benefit?",
+    answer: "An employee must meet both Tenure and Performance rating criteria."
+  },
+  {
+    id: 12,
+    category: "Eligibility & Administration",
+    question: "Who should an employee contact for policy queries or advance payment requests?",
+    answer: "They should email People@wego.com. For advance requests, they must also involve their reporting manager."
+  }
+];
+
+export default function App() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [viewedIds, setViewedIds] = useState(new Set([FLASHCARDS[0].id]));
+
+  const currentCard = FLASHCARDS[currentIndex];
+  const progress = (viewedIds.size / FLASHCARDS.length) * 100;
+
+  const handleNext = () => {
+    setIsFlipped(false);
+    const nextIndex = (currentIndex + 1) % FLASHCARDS.length;
+    setCurrentIndex(nextIndex);
+    setViewedIds(prev => new Set(prev).add(FLASHCARDS[nextIndex].id));
+  };
+
+  const handlePrev = () => {
+    setIsFlipped(false);
+    const prevIndex = (currentIndex - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+    setCurrentIndex(prevIndex);
+  };
+
+  const resetDeck = () => {
+    setCurrentIndex(0);
+    setIsFlipped(false);
+    setViewedIds(new Set([FLASHCARDS[0].id]));
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans p-4 md:p-8 flex flex-col items-center">
+      {/* Header */}
+      <header className="w-full max-w-2xl mb-8 text-center">
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <BookOpen className="text-blue-600 w-6 h-6" />
+          <h1 className="text-2xl font-bold tracking-tight">Employee Learning Support</h1>
+        </div>
+        <p className="text-slate-500 text-sm">SOP20 Policy FAQ Training</p>
+      </header>
+
+      {/* Main Flashcard Container */}
+      <div className="w-full max-w-lg perspective-1000 group">
+        <div 
+          onClick={() => setIsFlipped(!isFlipped)}
+          className={`relative w-full h-80 transition-all duration-500 transform-style-3d cursor-pointer ${isFlipped ? 'rotate-y-180' : ''}`}
+        >
+          {/* Front Side */}
+          <div className="absolute inset-0 w-full h-full bg-white rounded-2xl shadow-xl border border-slate-100 backface-hidden p-8 flex flex-col justify-between">
+            <div className="flex justify-between items-start">
+              <span className="bg-blue-50 text-blue-700 text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                {currentCard.category}
+              </span>
+              <span className="text-slate-400 text-xs font-mono">#{currentCard.id}</span>
+            </div>
+            <div className="flex-grow flex items-center justify-center text-center">
+              <h2 className="text-xl md:text-2xl font-medium text-slate-800 leading-snug">
+                {currentCard.question}
+              </h2>
+            </div>
+            <div className="text-center text-slate-400 text-sm italic">
+              Click to reveal answer
+            </div>
+          </div>
+
+          {/* Back Side */}
+          <div className="absolute inset-0 w-full h-full bg-blue-600 text-white rounded-2xl shadow-xl backface-hidden p-8 flex flex-col justify-between rotate-y-180">
+            <div className="flex justify-between items-start">
+              <span className="bg-blue-500 text-white text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                Answer
+              </span>
+              <CheckCircle2 className="w-5 h-5 text-blue-200" />
+            </div>
+            <div className="flex-grow flex items-center justify-center text-center">
+              <p className="text-lg md:text-xl font-normal leading-relaxed">
+                {currentCard.answer}
+              </p>
+            </div>
+            <div className="text-center text-blue-200 text-sm italic">
+              Click to see question
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div className="w-full max-w-lg mt-8 flex flex-col gap-6">
+        <div className="flex items-center justify-between gap-4">
+          <button 
+            onClick={handlePrev}
+            className="flex-1 py-3 px-4 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-slate-50 transition-colors shadow-sm active:scale-95"
+          >
+            <ChevronLeft className="w-5 h-5 mr-1" />
+            Prev
+          </button>
+          
+          <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+             {currentIndex + 1} / {FLASHCARDS.length}
+          </div>
+
+          <button 
+            onClick={handleNext}
+            className="flex-1 py-3 px-4 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-slate-50 transition-colors shadow-sm active:scale-95 text-blue-600 font-semibold"
+          >
+            Next
+            <ChevronRight className="w-5 h-5 ml-1" />
+          </button>
+        </div>
+
+        {/* Progress Tracker */}
+        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div className="flex justify-between items-center mb-3">
+            <div className="flex items-center gap-2">
+              <List className="w-4 h-4 text-slate-400" />
+              <span className="text-sm font-medium text-slate-600">Mastery Progress</span>
+            </div>
+            <button 
+              onClick={resetDeck}
+              className="text-xs text-slate-400 hover:text-red-500 flex items-center gap-1 transition-colors"
+            >
+              <RotateCcw className="w-3 h-3" /> Reset
+            </button>
+          </div>
+          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-blue-500 transition-all duration-500 ease-out"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <p className="mt-2 text-xs text-slate-400 text-right">
+            You have reviewed {viewedIds.size} unique cards
+          </p>
+        </div>
+      </div>
+
+      {/* Footer Info */}
+      <footer className="mt-auto pt-12 text-slate-400 text-xs text-center max-w-md">
+        <p>This study tool is based on Human Resource Policy SOP20 (v-1). Refer to the full PDF for specific recovery timelines and legal clauses.</p>
+      </footer>
+
+      {/* Custom styles for the 3D flip effect */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        .perspective-1000 {
+          perspective: 1000px;
+        }
+        .transform-style-3d {
+          transform-style: preserve-3d;
+        }
+        .backface-hidden {
+          backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+          transform: rotateY(180deg);
+        }
+      `}} />
+    </div>
+  );
+}
